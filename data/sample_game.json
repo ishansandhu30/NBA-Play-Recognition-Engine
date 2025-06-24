@@ -1,0 +1,385 @@
+{
+  "game_info": {
+    "home_team": 1610612744,
+    "away_team": 1610612747,
+    "date": "2025-01-15",
+    "arena": "Chase Center"
+  },
+  "events": [
+    {
+      "event_id": 1, "game_clock": 720.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "PERIOD_START", "player_id": 0, "team_id": 0,
+      "position": {"x": 47.0, "y": 25.0}, "description": "Start of period 1"
+    },
+    {
+      "event_id": 2, "game_clock": 718.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 88.0, "y": 25.0}, "description": "Inbound pass"
+    },
+    {
+      "event_id": 3, "game_clock": 715.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "DRIBBLE", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 70.0, "y": 24.0}, "description": "Point guard brings ball up"
+    },
+    {
+      "event_id": 4, "game_clock": 712.5, "period": 1, "shot_clock": 18.5,
+      "event_type": "SCREEN", "player_id": 105, "team_id": 1610612744,
+      "position": {"x": 32.0, "y": 27.0}, "description": "Center sets high screen"
+    },
+    {
+      "event_id": 5, "game_clock": 711.0, "period": 1, "shot_clock": 17.0,
+      "event_type": "DRIVE", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 26.0, "y": 25.0}, "description": "Guard drives off screen"
+    },
+    {
+      "event_id": 6, "game_clock": 709.5, "period": 1, "shot_clock": 15.5,
+      "event_type": "PASS", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 18.0, "y": 22.0}, "description": "Kick to rolling big man"
+    },
+    {
+      "event_id": 7, "game_clock": 708.5, "period": 1, "shot_clock": 14.5,
+      "event_type": "MADE_SHOT", "player_id": 105, "team_id": 1610612744,
+      "position": {"x": 6.0, "y": 24.0}, "description": "Alley-oop dunk at the rim"
+    },
+    {
+      "event_id": 8, "game_clock": 705.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 5.0, "y": 25.0}, "description": "Lakers inbound after score"
+    },
+    {
+      "event_id": 9, "game_clock": 702.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "DRIBBLE", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 30.0, "y": 26.0}, "description": "Guard advances ball"
+    },
+    {
+      "event_id": 10, "game_clock": 699.0, "period": 1, "shot_clock": 18.0,
+      "event_type": "DRIBBLE", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 55.0, "y": 28.0}, "description": "Isolation dribble moves"
+    },
+    {
+      "event_id": 11, "game_clock": 696.5, "period": 1, "shot_clock": 15.5,
+      "event_type": "DRIBBLE", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 62.0, "y": 30.0}, "description": "Crossover"
+    },
+    {
+      "event_id": 12, "game_clock": 694.0, "period": 1, "shot_clock": 13.0,
+      "event_type": "DRIVE", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 72.0, "y": 27.0}, "description": "Drives to the basket"
+    },
+    {
+      "event_id": 13, "game_clock": 692.0, "period": 1, "shot_clock": 11.0,
+      "event_type": "DRIVE", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 80.0, "y": 26.0}, "description": "Strong drive"
+    },
+    {
+      "event_id": 14, "game_clock": 691.0, "period": 1, "shot_clock": 10.0,
+      "event_type": "MADE_SHOT", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 87.0, "y": 25.5}, "description": "Isolation layup"
+    },
+    {
+      "event_id": 15, "game_clock": 688.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 102, "team_id": 1610612744,
+      "position": {"x": 93.0, "y": 25.0}, "description": "Warriors inbound"
+    },
+    {
+      "event_id": 16, "game_clock": 685.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "PASS", "player_id": 102, "team_id": 1610612744,
+      "position": {"x": 65.0, "y": 20.0}, "description": "Pass to wing"
+    },
+    {
+      "event_id": 17, "game_clock": 683.0, "period": 1, "shot_clock": 19.0,
+      "event_type": "PASS", "player_id": 103, "team_id": 1610612744,
+      "position": {"x": 40.0, "y": 12.0}, "description": "Swing pass to corner"
+    },
+    {
+      "event_id": 18, "game_clock": 681.5, "period": 1, "shot_clock": 17.5,
+      "event_type": "MADE_SHOT", "player_id": 104, "team_id": 1610612744,
+      "position": {"x": 30.0, "y": 5.0}, "description": "Corner three pointer"
+    },
+    {
+      "event_id": 19, "game_clock": 678.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 202, "team_id": 1610612747,
+      "position": {"x": 5.0, "y": 25.0}, "description": "Lakers inbound"
+    },
+    {
+      "event_id": 20, "game_clock": 675.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "DRIBBLE", "player_id": 202, "team_id": 1610612747,
+      "position": {"x": 35.0, "y": 25.0}, "description": "Bring ball up"
+    },
+    {
+      "event_id": 21, "game_clock": 672.0, "period": 1, "shot_clock": 18.0,
+      "event_type": "POST_ENTRY", "player_id": 202, "team_id": 1610612747,
+      "position": {"x": 70.0, "y": 18.0}, "description": "Entry pass to low post"
+    },
+    {
+      "event_id": 22, "game_clock": 670.0, "period": 1, "shot_clock": 16.0,
+      "event_type": "DRIBBLE", "player_id": 205, "team_id": 1610612747,
+      "position": {"x": 85.0, "y": 22.0}, "description": "Post dribble"
+    },
+    {
+      "event_id": 23, "game_clock": 668.0, "period": 1, "shot_clock": 14.0,
+      "event_type": "DRIBBLE", "player_id": 205, "team_id": 1610612747,
+      "position": {"x": 87.0, "y": 24.0}, "description": "Drop step"
+    },
+    {
+      "event_id": 24, "game_clock": 666.5, "period": 1, "shot_clock": 12.5,
+      "event_type": "MISSED_SHOT", "player_id": 205, "team_id": 1610612747,
+      "position": {"x": 88.0, "y": 25.0}, "description": "Hook shot misses"
+    },
+    {
+      "event_id": 25, "game_clock": 665.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "REBOUND", "player_id": 105, "team_id": 1610612744,
+      "position": {"x": 89.0, "y": 26.0}, "description": "Defensive rebound"
+    },
+    {
+      "event_id": 26, "game_clock": 663.0, "period": 1, "shot_clock": 22.0,
+      "event_type": "DRIBBLE", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 60.0, "y": 25.0}, "description": "Push in transition"
+    },
+    {
+      "event_id": 27, "game_clock": 661.0, "period": 1, "shot_clock": 20.0,
+      "event_type": "MADE_SHOT", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 7.0, "y": 24.0}, "description": "Fast break layup"
+    },
+    {
+      "event_id": 28, "game_clock": 657.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 203, "team_id": 1610612747,
+      "position": {"x": 5.0, "y": 25.0}, "description": "Lakers inbound"
+    },
+    {
+      "event_id": 29, "game_clock": 654.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "DRIBBLE", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 45.0, "y": 26.0}, "description": "Bring ball up"
+    },
+    {
+      "event_id": 30, "game_clock": 651.0, "period": 1, "shot_clock": 18.0,
+      "event_type": "SCREEN", "player_id": 204, "team_id": 1610612747,
+      "position": {"x": 68.0, "y": 30.0}, "description": "Off-ball screen"
+    },
+    {
+      "event_id": 31, "game_clock": 649.5, "period": 1, "shot_clock": 16.5,
+      "event_type": "PASS", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 60.0, "y": 25.0}, "description": "Pass to shooter off screen"
+    },
+    {
+      "event_id": 32, "game_clock": 648.0, "period": 1, "shot_clock": 15.0,
+      "event_type": "MISSED_SHOT", "player_id": 203, "team_id": 1610612747,
+      "position": {"x": 75.0, "y": 8.0}, "description": "Three-point attempt misses"
+    },
+    {
+      "event_id": 33, "game_clock": 646.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "REBOUND", "player_id": 104, "team_id": 1610612744,
+      "position": {"x": 82.0, "y": 20.0}, "description": "Defensive rebound"
+    },
+    {
+      "event_id": 34, "game_clock": 643.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "PASS", "player_id": 104, "team_id": 1610612744,
+      "position": {"x": 60.0, "y": 25.0}, "description": "Outlet pass"
+    },
+    {
+      "event_id": 35, "game_clock": 640.0, "period": 1, "shot_clock": 18.0,
+      "event_type": "HANDOFF", "player_id": 105, "team_id": 1610612744,
+      "position": {"x": 35.0, "y": 22.0}, "description": "Dribble handoff at top of key"
+    },
+    {
+      "event_id": 36, "game_clock": 638.0, "period": 1, "shot_clock": 16.0,
+      "event_type": "DRIVE", "player_id": 102, "team_id": 1610612744,
+      "position": {"x": 25.0, "y": 20.0}, "description": "Drive off handoff"
+    },
+    {
+      "event_id": 37, "game_clock": 636.5, "period": 1, "shot_clock": 14.5,
+      "event_type": "MADE_SHOT", "player_id": 102, "team_id": 1610612744,
+      "position": {"x": 12.0, "y": 23.0}, "description": "Floater in the lane"
+    },
+    {
+      "event_id": 38, "game_clock": 633.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 5.0, "y": 25.0}, "description": "Lakers inbound"
+    },
+    {
+      "event_id": 39, "game_clock": 630.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "DRIBBLE", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 50.0, "y": 26.0}, "description": "Bring ball up"
+    },
+    {
+      "event_id": 40, "game_clock": 627.5, "period": 1, "shot_clock": 18.5,
+      "event_type": "CUT", "player_id": 204, "team_id": 1610612747,
+      "position": {"x": 75.0, "y": 30.0}, "description": "Backdoor cut to basket"
+    },
+    {
+      "event_id": 41, "game_clock": 626.0, "period": 1, "shot_clock": 17.0,
+      "event_type": "PASS", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 62.0, "y": 25.0}, "description": "Bounce pass to cutter"
+    },
+    {
+      "event_id": 42, "game_clock": 625.0, "period": 1, "shot_clock": 16.0,
+      "event_type": "MADE_SHOT", "player_id": 204, "team_id": 1610612747,
+      "position": {"x": 87.5, "y": 25.0}, "description": "Layup on the cut"
+    },
+    {
+      "event_id": 43, "game_clock": 622.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 93.0, "y": 25.0}, "description": "Warriors inbound"
+    },
+    {
+      "event_id": 44, "game_clock": 619.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "DRIBBLE", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 55.0, "y": 25.0}, "description": "Bring ball up court"
+    },
+    {
+      "event_id": 45, "game_clock": 616.0, "period": 1, "shot_clock": 18.0,
+      "event_type": "PASS", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 35.0, "y": 30.0}, "description": "Pass to wing"
+    },
+    {
+      "event_id": 46, "game_clock": 613.5, "period": 1, "shot_clock": 15.5,
+      "event_type": "SCREEN", "player_id": 105, "team_id": 1610612744,
+      "position": {"x": 28.0, "y": 26.0}, "description": "Ball screen at the elbow"
+    },
+    {
+      "event_id": 47, "game_clock": 612.0, "period": 1, "shot_clock": 14.0,
+      "event_type": "DRIBBLE", "player_id": 102, "team_id": 1610612744,
+      "position": {"x": 22.0, "y": 24.0}, "description": "Dribble off screen"
+    },
+    {
+      "event_id": 48, "game_clock": 610.0, "period": 1, "shot_clock": 12.0,
+      "event_type": "DRIVE", "player_id": 102, "team_id": 1610612744,
+      "position": {"x": 15.0, "y": 22.0}, "description": "Drives into paint"
+    },
+    {
+      "event_id": 49, "game_clock": 609.0, "period": 1, "shot_clock": 11.0,
+      "event_type": "MISSED_SHOT", "player_id": 102, "team_id": 1610612744,
+      "position": {"x": 8.0, "y": 24.0}, "description": "Contested layup misses"
+    },
+    {
+      "event_id": 50, "game_clock": 607.5, "period": 1, "shot_clock": 24.0,
+      "event_type": "REBOUND", "player_id": 205, "team_id": 1610612747,
+      "position": {"x": 9.0, "y": 26.0}, "description": "Defensive rebound by center"
+    },
+    {
+      "event_id": 51, "game_clock": 605.0, "period": 1, "shot_clock": 21.5,
+      "event_type": "PASS", "player_id": 205, "team_id": 1610612747,
+      "position": {"x": 20.0, "y": 25.0}, "description": "Outlet pass"
+    },
+    {
+      "event_id": 52, "game_clock": 603.0, "period": 1, "shot_clock": 19.5,
+      "event_type": "DRIBBLE", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 50.0, "y": 25.0}, "description": "Push up court"
+    },
+    {
+      "event_id": 53, "game_clock": 601.0, "period": 1, "shot_clock": 17.5,
+      "event_type": "MADE_SHOT", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 86.0, "y": 25.0}, "description": "Transition pull-up three"
+    },
+    {
+      "event_id": 54, "game_clock": 598.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 93.0, "y": 25.0}, "description": "Warriors inbound"
+    },
+    {
+      "event_id": 55, "game_clock": 595.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "DRIBBLE", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 55.0, "y": 26.0}, "description": "Advances ball"
+    },
+    {
+      "event_id": 56, "game_clock": 592.0, "period": 1, "shot_clock": 18.0,
+      "event_type": "PASS", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 35.0, "y": 28.0}, "description": "Entry to elbow"
+    },
+    {
+      "event_id": 57, "game_clock": 590.0, "period": 1, "shot_clock": 16.0,
+      "event_type": "PASS", "player_id": 103, "team_id": 1610612744,
+      "position": {"x": 25.0, "y": 40.0}, "description": "Swing to corner"
+    },
+    {
+      "event_id": 58, "game_clock": 588.5, "period": 1, "shot_clock": 14.5,
+      "event_type": "MADE_SHOT", "player_id": 104, "team_id": 1610612744,
+      "position": {"x": 28.5, "y": 4.0}, "description": "Wide open corner three"
+    },
+    {
+      "event_id": 59, "game_clock": 585.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 202, "team_id": 1610612747,
+      "position": {"x": 5.0, "y": 25.0}, "description": "Lakers inbound"
+    },
+    {
+      "event_id": 60, "game_clock": 582.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "DRIBBLE", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 40.0, "y": 25.0}, "description": "Advances ball"
+    },
+    {
+      "event_id": 61, "game_clock": 579.0, "period": 1, "shot_clock": 18.0,
+      "event_type": "SCREEN", "player_id": 205, "team_id": 1610612747,
+      "position": {"x": 65.0, "y": 28.0}, "description": "High screen"
+    },
+    {
+      "event_id": 62, "game_clock": 577.5, "period": 1, "shot_clock": 16.5,
+      "event_type": "DRIVE", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 72.0, "y": 25.0}, "description": "Drives off screen"
+    },
+    {
+      "event_id": 63, "game_clock": 576.0, "period": 1, "shot_clock": 15.0,
+      "event_type": "PASS", "player_id": 201, "team_id": 1610612747,
+      "position": {"x": 80.0, "y": 22.0}, "description": "Dish to roll man"
+    },
+    {
+      "event_id": 64, "game_clock": 575.0, "period": 1, "shot_clock": 14.0,
+      "event_type": "MADE_SHOT", "player_id": 205, "team_id": 1610612747,
+      "position": {"x": 88.0, "y": 25.0}, "description": "Dunk on the roll"
+    },
+    {
+      "event_id": 65, "game_clock": 572.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 93.0, "y": 25.0}, "description": "Warriors inbound"
+    },
+    {
+      "event_id": 66, "game_clock": 570.0, "period": 1, "shot_clock": 22.0,
+      "event_type": "STEAL", "player_id": 202, "team_id": 1610612747,
+      "position": {"x": 80.0, "y": 28.0}, "description": "Lakers steal in backcourt"
+    },
+    {
+      "event_id": 67, "game_clock": 568.5, "period": 1, "shot_clock": 24.0,
+      "event_type": "DRIBBLE", "player_id": 202, "team_id": 1610612747,
+      "position": {"x": 70.0, "y": 25.0}, "description": "Push on fast break"
+    },
+    {
+      "event_id": 68, "game_clock": 567.0, "period": 1, "shot_clock": 22.5,
+      "event_type": "MADE_SHOT", "player_id": 202, "team_id": 1610612747,
+      "position": {"x": 88.0, "y": 24.5}, "description": "Fast break layup"
+    },
+    {
+      "event_id": 69, "game_clock": 564.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "INBOUND", "player_id": 103, "team_id": 1610612744,
+      "position": {"x": 93.0, "y": 25.0}, "description": "Warriors inbound"
+    },
+    {
+      "event_id": 70, "game_clock": 561.0, "period": 1, "shot_clock": 21.0,
+      "event_type": "DRIBBLE", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 50.0, "y": 25.0}, "description": "Bring ball up"
+    },
+    {
+      "event_id": 71, "game_clock": 558.0, "period": 1, "shot_clock": 18.0,
+      "event_type": "PASS", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 30.0, "y": 35.0}, "description": "Pass to low block"
+    },
+    {
+      "event_id": 72, "game_clock": 556.0, "period": 1, "shot_clock": 16.0,
+      "event_type": "POST_ENTRY", "player_id": 101, "team_id": 1610612744,
+      "position": {"x": 10.0, "y": 18.0}, "description": "Entry to post"
+    },
+    {
+      "event_id": 73, "game_clock": 554.0, "period": 1, "shot_clock": 14.0,
+      "event_type": "DRIBBLE", "player_id": 105, "team_id": 1610612744,
+      "position": {"x": 7.0, "y": 22.0}, "description": "Post move"
+    },
+    {
+      "event_id": 74, "game_clock": 552.0, "period": 1, "shot_clock": 12.0,
+      "event_type": "MADE_SHOT", "player_id": 105, "team_id": 1610612744,
+      "position": {"x": 5.5, "y": 24.0}, "description": "Baby hook in paint"
+    },
+    {
+      "event_id": 75, "game_clock": 549.0, "period": 1, "shot_clock": 24.0,
+      "event_type": "TURNOVER", "player_id": 203, "team_id": 1610612747,
+      "position": {"x": 45.0, "y": 30.0}, "description": "Bad pass turnover"
+    }
+  ]
+}
