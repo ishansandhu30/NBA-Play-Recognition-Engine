@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Play Recognition Engine</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a1a; color: #e0e0e0; font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; height: 100vh; }
+
+  .app { display: grid; grid-template-columns: 1fr 380px; grid-template-rows: 64px 1fr 80px; height: 100vh; }
+
+  .header { grid-column: 1 / -1; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 1px solid #2a2a4a; }
+  .header h1 { font-size: 20px; font-weight: 600; letter-spacing: 0.5px; }
+  .header h1 span { color: #f97316; }
+  .header .game-info { display: flex; gap: 16px; align-items: center; font-size: 13px; color: #8888aa; }
+  .header .score { font-size: 22px; font-weight: 700; color: #fff; min-width: 70px; text-align: center; }
+
+  .team-select { background: #1a1a35; color: #fff; border: 1px solid #3a3a5a; border-radius: 6px; padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer; appearance: none; -webkit-appearance: none; min-width: 160px; text-align: center; }
+  .team-select:focus { outline: none; border-color: #f97316; }
+  .team-select option { background: #1a1a35; color: #fff; }
+  .team-color-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+  .court-area { position: relative; display: flex; align-items: center; justify-content: center; background: #0d0d20; padding: 20px; }
+  canvas#court { border-radius: 8px; }
+
+  .play-banner { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(249, 115, 22, 0.95); color: #fff; padding: 10px 28px; border-radius: 8px; font-weight: 700; font-size: 18px; letter-spacing: 1px; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; box-shadow: 0 4px 20px rgba(249,115,22,0.4); }
+  .play-banner.show { opacity: 1; }
+  .play-banner .confidence { font-size: 12px; font-weight: 400; opacity: 0.85; margin-left: 8px; }
+
+  .sidebar { background: #111128; border-left: 1px solid #2a2a4a; display: flex; flex-direction: column; overflow: hidden; }
+  .sidebar-header { padding: 16px 20px; border-bottom: 1px solid #2a2a4a; font-size: 14px; font-weight: 600; color: #8888aa; text-transform: uppercase; letter-spacing: 1px; }
+  .event-feed { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .event-feed::-webkit-scrollbar { width: 4px; }
+  .event-feed::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+  .event-item { padding: 10px 20px; border-bottom: 1px solid #1a1a35; font-size: 13px; line-height: 1.5; transition: background 0.2s; }
+  .event-item.active { background: rgba(249,115,22,0.1); border-left: 3px solid #f97316; }
+  .event-item .event-time { color: #6b7280; font-size: 11px; font-family: 'SF Mono', monospace; }
+  .event-item .event-type { font-weight: 600; margin: 0 6px; }
+  .event-item .event-desc { color: #9ca3af; }
+  .event-item.play-detected { background: rgba(249,115,22,0.08); }
+  .event-item.play-detected .play-tag { display: inline-block; background: #f97316; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-top: 4px; letter-spacing: 0.5px; }
+
+  .type-PASS { color: #60a5fa; }
+  .type-DRIBBLE { color: #a78bfa; }
+  .type-SCREEN { color: #fbbf24; }
+  .type-SHOT, .type-MADE_SHOT { color: #34d399; }
+  .type-MISSED_SHOT { color: #f87171; }
+  .type-DRIVE { color: #fb923c; }
+  .type-TURNOVER { color: #f87171; }
+  .type-REBOUND { color: #38bdf8; }
+  .type-STEAL { color: #f87171; }
+  .type-INBOUND { color: #6b7280; }
+  .type-POST_ENTRY { color: #c084fc; }
+  .type-HANDOFF { color: #2dd4bf; }
+  .type-CUT { color: #e879f9; }
+  .type-PERIOD_START { color: #6b7280; }
+
+  .controls { grid-column: 1 / -1; background: #111128; border-top: 1px solid #2a2a4a; display: flex; align-items: center; padding: 0 32px; gap: 20px; }
+  .btn { background: #f97316; color: #fff; border: none; padding: 10px 24px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn:hover { background: #ea580c; transform: scale(1.02); }
+  .btn.secondary { background: #2a2a4a; }
+  .btn.secondary:hover { background: #3a3a5a; }
+  .speed-control { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #8888aa; }
+  .speed-control input { width: 120px; accent-color: #f97316; }
+  .progress-bar { flex: 1; height: 4px; background: #2a2a4a; border-radius: 2px; overflow: hidden; cursor: pointer; }
+  .progress-bar .fill { height: 100%; background: #f97316; border-radius: 2px; transition: width 0.1s; }
+  .stats { font-size: 12px; color: #6b7280; font-family: 'SF Mono', monospace; }
+
+  .play-stats { padding: 16px 20px; border-top: 1px solid #2a2a4a; background: #0d0d20; }
+  .play-stats h3 { font-size: 12px; color: #8888aa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat-item { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 8px; background: #1a1a35; border-radius: 4px; }
+  .stat-item .label { color: #8888aa; }
+  .stat-item .value { font-weight: 600; color: #f97316; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>NBA <span>Play Recognition</span> Engine</h1>
+    <div class="game-info">
+      <span class="team-color-dot" id="home-dot"></span>
+      <select class="team-select" id="home-team"></select>
+      <span class="score" id="score">0 - 0</span>
+      <select class="team-select" id="away-team"></select>
+      <span class="team-color-dot" id="away-dot"></span>
+      <span style="margin-left:12px">Q1</span>
+      <span id="game-clock" style="font-family:monospace;font-size:16px;color:#fff">12:00</span>
+    </div>
+  </div>
+
+  <div class="court-area">
+    <canvas id="court" width="750" height="480"></canvas>
+    <div class="play-banner" id="play-banner"></div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-header">Live Event Feed</div>
+    <div class="event-feed" id="event-feed"></div>
+    <div class="play-stats">
+      <h3>Detected Plays</h3>
+      <div class="stat-grid" id="play-stat-grid"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="btn-play">Play</button>
+    <button class="btn secondary" id="btn-reset">Reset</button>
+    <div class="speed-control">
+      <span>Speed</span>
+      <input type="range" id="speed" min="1" max="20" value="5">
+      <span id="speed-label">5x</span>
+    </div>
+    <div class="progress-bar" id="progress-bar"><div class="fill" id="progress-fill"></div></div>
+    <div class="stats" id="event-counter">0 / 75</div>
+  </div>
+</div>
+
+<script>
+// ── All 30 NBA Teams ──────────────────────────────────────────────────────
+const NBA_TEAMS = [
+  { abbr:"ATL", name:"Atlanta Hawks",          color:"#E03A3E", accent:"#C1D32F" },
+  { abbr:"BOS", name:"Boston Celtics",         color:"#007A33", accent:"#BA9653" },
+  { abbr:"BKN", name:"Brooklyn Nets",          color:"#000000", accent:"#FFFFFF" },
+  { abbr:"CHA", name:"Charlotte Hornets",      color:"#1D1160", accent:"#00788C" },
+  { abbr:"CHI", name:"Chicago Bulls",          color:"#CE1141", accent:"#000000" },
+  { abbr:"CLE", name:"Cleveland Cavaliers",    color:"#860038", accent:"#FDBB30" },
+  { abbr:"DAL", name:"Dallas Mavericks",       color:"#00538C", accent:"#B8C4CA" },
+  { abbr:"DEN", name:"Denver Nuggets",         color:"#0E2240", accent:"#FEC524" },
+  { abbr:"DET", name:"Detroit Pistons",        color:"#C8102E", accent:"#006BB6" },
+  { abbr:"GSW", name:"Golden State Warriors",  color:"#1D428A", accent:"#FFC72C" },
+  { abbr:"HOU", name:"Houston Rockets",        color:"#CE1141", accent:"#000000" },
+  { abbr:"IND", name:"Indiana Pacers",         color:"#002D62", accent:"#FDBB30" },
+  { abbr:"LAC", name:"LA Clippers",            color:"#C8102E", accent:"#1D428A" },
+  { abbr:"LAL", name:"Los Angeles Lakers",     color:"#552583", accent:"#FDB927" },
+  { abbr:"MEM", name:"Memphis Grizzlies",      color:"#5D76A9", accent:"#12173F" },
+  { abbr:"MIA", name:"Miami Heat",             color:"#98002E", accent:"#F9A01B" },
+  { abbr:"MIL", name:"Milwaukee Bucks",        color:"#00471B", accent:"#EEE1C6" },
+  { abbr:"MIN", name:"Minnesota Timberwolves", color:"#0C2340", accent:"#236192" },
+  { abbr:"NOP", name:"New Orleans Pelicans",   color:"#0C2340", accent:"#C8102E" },
+  { abbr:"NYK", name:"New York Knicks",        color:"#006BB6", accent:"#F58426" },
+  { abbr:"OKC", name:"Oklahoma City Thunder",  color:"#007AC1", accent:"#EF6100" },
+  { abbr:"ORL", name:"Orlando Magic",          color:"#0077C0", accent:"#C4CED4" },
+  { abbr:"PHI", name:"Philadelphia 76ers",     color:"#006BB6", accent:"#ED174C" },
+  { abbr:"PHX", name:"Phoenix Suns",           color:"#1D1160", accent:"#E56020" },
+  { abbr:"POR", name:"Portland Trail Blazers", color:"#E03A3E", accent:"#000000" },
+  { abbr:"SAC", name:"Sacramento Kings",       color:"#5A2D81", accent:"#63727A" },
+  { abbr:"SAS", name:"San Antonio Spurs",      color:"#C4CED4", accent:"#000000" },
+  { abbr:"TOR", name:"Toronto Raptors",        color:"#CE1141", accent:"#000000" },
+  { abbr:"UTA", name:"Utah Jazz",              color:"#002B5C", accent:"#00471B" },
+  { abbr:"WAS", name:"Washington Wizards",     color:"#002B5C", accent:"#E31837" },
+];
+
+function getTeam(abbr) { return NBA_TEAMS.find(t => t.abbr === abbr); }
+
+// ── Team IDs mapped to current selection ──────────────────────────────────
+const HOME_TEAM_ID = 1610612744;  // data uses these fixed IDs
+const AWAY_TEAM_ID = 1610612747;
+let homeTeam = getTeam("GSW");
+let awayTeam = getTeam("LAL");
+
+function teamForId(id) {
+  if (id === HOME_TEAM_ID) return homeTeam;
+  if (id === AWAY_TEAM_ID) return awayTeam;
+  return { abbr: "???", name: "Unknown", color: "#555", accent: "#aaa" };
+}
+
+// ── Populate selectors ────────────────────────────────────────────────────
+function populateSelectors() {
+  const homeSel = document.getElementById('home-team');
+  const awaySel = document.getElementById('away-team');
+  NBA_TEAMS.forEach(t => {
+    homeSel.add(new Option(`${t.abbr} ${t.name}`, t.abbr));
+    awaySel.add(new Option(`${t.abbr} ${t.name}`, t.abbr));
+  });
+  homeSel.value = "GSW";
+  awaySel.value = "LAL";
+  updateTeamColors();
+}
+
+function updateTeamColors() {
+  homeTeam = getTeam(document.getElementById('home-team').value);
+  awayTeam = getTeam(document.getElementById('away-team').value);
+  document.getElementById('home-dot').style.background = homeTeam.color;
+  document.getElementById('away-dot').style.background = awayTeam.color;
+  document.getElementById('home-team').style.borderColor = homeTeam.color;
+  document.getElementById('away-team').style.borderColor = awayTeam.color;
+  document.getElementById('home-team').style.color = homeTeam.color;
+  document.getElementById('away-team').style.color = awayTeam.color;
+  render();
+}
+
+// ── Game events ───────────────────────────────────────────────────────────
+const EVENTS = [
+  { id:1, clock:720.0, type:"PERIOD_START", player:0, team:0, x:47,y:25, desc:"Start of period 1" },
+  { id:2, clock:718.0, type:"INBOUND", player:101, team:HOME_TEAM_ID, x:88,y:25, desc:"Inbound pass" },
+  { id:3, clock:715.0, type:"DRIBBLE", player:101, team:HOME_TEAM_ID, x:70,y:24, desc:"Point guard brings ball up" },
+  { id:4, clock:712.5, type:"SCREEN", player:105, team:HOME_TEAM_ID, x:32,y:27, desc:"Center sets high screen" },
+  { id:5, clock:711.0, type:"DRIVE", player:101, team:HOME_TEAM_ID, x:26,y:25, desc:"Guard drives off screen" },
+  { id:6, clock:709.5, type:"PASS", player:101, team:HOME_TEAM_ID, x:18,y:22, desc:"Kick to rolling big man" },
+  { id:7, clock:708.5, type:"MADE_SHOT", player:105, team:HOME_TEAM_ID, x:6,y:24, desc:"Alley-oop dunk at the rim" },
+  { id:8, clock:705.0, type:"INBOUND", player:201, team:AWAY_TEAM_ID, x:5,y:25, desc:"Away team inbound after score" },
+  { id:9, clock:702.0, type:"DRIBBLE", player:201, team:AWAY_TEAM_ID, x:30,y:26, desc:"Guard advances ball" },
+  { id:10, clock:699.0, type:"DRIBBLE", player:201, team:AWAY_TEAM_ID, x:55,y:28, desc:"Isolation dribble moves" },
+  { id:11, clock:696.5, type:"DRIBBLE", player:201, team:AWAY_TEAM_ID, x:62,y:30, desc:"Crossover" },
+  { id:12, clock:694.0, type:"DRIVE", player:201, team:AWAY_TEAM_ID, x:72,y:27, desc:"Drives to the basket" },
+  { id:13, clock:692.0, type:"DRIVE", player:201, team:AWAY_TEAM_ID, x:80,y:26, desc:"Strong drive" },
+  { id:14, clock:691.0, type:"MADE_SHOT", player:201, team:AWAY_TEAM_ID, x:87,y:25.5, desc:"Isolation layup" },
+  { id:15, clock:688.0, type:"INBOUND", player:102, team:HOME_TEAM_ID, x:93,y:25, desc:"Home team inbound" },
+  { id:16, clock:685.0, type:"PASS", player:102, team:HOME_TEAM_ID, x:65,y:20, desc:"Pass to wing" },
+  { id:17, clock:683.0, type:"PASS", player:103, team:HOME_TEAM_ID, x:40,y:12, desc:"Swing pass to corner" },
+  { id:18, clock:681.5, type:"MADE_SHOT", player:104, team:HOME_TEAM_ID, x:30,y:5, desc:"Corner three pointer" },
+  { id:19, clock:678.0, type:"INBOUND", player:202, team:AWAY_TEAM_ID, x:5,y:25, desc:"Away team inbound" },
+  { id:20, clock:675.0, type:"DRIBBLE", player:202, team:AWAY_TEAM_ID, x:35,y:25, desc:"Bring ball up" },
+  { id:21, clock:672.0, type:"POST_ENTRY", player:202, team:AWAY_TEAM_ID, x:70,y:18, desc:"Entry pass to low post" },
+  { id:22, clock:670.0, type:"DRIBBLE", player:205, team:AWAY_TEAM_ID, x:85,y:22, desc:"Post dribble" },
+  { id:23, clock:668.0, type:"DRIBBLE", player:205, team:AWAY_TEAM_ID, x:87,y:24, desc:"Drop step" },
+  { id:24, clock:666.5, type:"MISSED_SHOT", player:205, team:AWAY_TEAM_ID, x:88,y:25, desc:"Hook shot misses" },
+  { id:25, clock:665.0, type:"REBOUND", player:105, team:HOME_TEAM_ID, x:89,y:26, desc:"Defensive rebound" },
+  { id:26, clock:663.0, type:"DRIBBLE", player:101, team:HOME_TEAM_ID, x:60,y:25, desc:"Push in transition" },
+  { id:27, clock:661.0, type:"MADE_SHOT", player:101, team:HOME_TEAM_ID, x:7,y:24, desc:"Fast break layup" },
+  { id:28, clock:657.0, type:"INBOUND", player:203, team:AWAY_TEAM_ID, x:5,y:25, desc:"Away team inbound" },
+  { id:29, clock:654.0, type:"DRIBBLE", player:201, team:AWAY_TEAM_ID, x:45,y:26, desc:"Bring ball up" },
+  { id:30, clock:651.0, type:"SCREEN", player:204, team:AWAY_TEAM_ID, x:68,y:30, desc:"Off-ball screen" },
+  { id:31, clock:649.5, type:"PASS", player:201, team:AWAY_TEAM_ID, x:60,y:25, desc:"Pass to shooter off screen" },
+  { id:32, clock:648.0, type:"MISSED_SHOT", player:203, team:AWAY_TEAM_ID, x:75,y:8, desc:"Three-point attempt misses" },
+  { id:33, clock:646.0, type:"REBOUND", player:104, team:HOME_TEAM_ID, x:82,y:20, desc:"Defensive rebound" },
+  { id:34, clock:643.0, type:"PASS", player:104, team:HOME_TEAM_ID, x:60,y:25, desc:"Outlet pass" },
+  { id:35, clock:640.0, type:"HANDOFF", player:105, team:HOME_TEAM_ID, x:35,y:22, desc:"Dribble handoff at top of key" },
+  { id:36, clock:638.0, type:"DRIVE", player:102, team:HOME_TEAM_ID, x:25,y:20, desc:"Drive off handoff" },
+  { id:37, clock:636.5, type:"MADE_SHOT", player:102, team:HOME_TEAM_ID, x:12,y:23, desc:"Floater in the lane" },
+  { id:38, clock:633.0, type:"INBOUND", player:201, team:AWAY_TEAM_ID, x:5,y:25, desc:"Away team inbound" },
+  { id:39, clock:630.0, type:"DRIBBLE", player:201, team:AWAY_TEAM_ID, x:50,y:26, desc:"Bring ball up" },
+  { id:40, clock:627.5, type:"CUT", player:204, team:AWAY_TEAM_ID, x:75,y:30, desc:"Backdoor cut to basket" },
+  { id:41, clock:626.0, type:"PASS", player:201, team:AWAY_TEAM_ID, x:62,y:25, desc:"Bounce pass to cutter" },
+  { id:42, clock:625.0, type:"MADE_SHOT", player:204, team:AWAY_TEAM_ID, x:87.5,y:25, desc:"Layup on the cut" },
+  { id:43, clock:622.0, type:"INBOUND", player:101, team:HOME_TEAM_ID, x:93,y:25, desc:"Home team inbound" },
+  { id:44, clock:619.0, type:"DRIBBLE", player:101, team:HOME_TEAM_ID, x:55,y:25, desc:"Bring ball up court" },
+  { id:45, clock:616.0, type:"PASS", player:101, team:HOME_TEAM_ID, x:35,y:30, desc:"Pass to wing" },
+  { id:46, clock:613.5, type:"SCREEN", player:105, team:HOME_TEAM_ID, x:28,y:26, desc:"Ball screen at the elbow" },
+  { id:47, clock:612.0, type:"DRIBBLE", player:102, team:HOME_TEAM_ID, x:22,y:24, desc:"Dribble off screen" },
+  { id:48, clock:610.0, type:"DRIVE", player:102, team:HOME_TEAM_ID, x:15,y:22, desc:"Drives into paint" },
+  { id:49, clock:609.0, type:"MISSED_SHOT", player:102, team:HOME_TEAM_ID, x:8,y:24, desc:"Contested layup misses" },
+  { id:50, clock:607.5, type:"REBOUND", player:205, team:AWAY_TEAM_ID, x:9,y:26, desc:"Defensive rebound by center" },
+  { id:51, clock:605.0, type:"PASS", player:205, team:AWAY_TEAM_ID, x:20,y:25, desc:"Outlet pass" },
+  { id:52, clock:603.0, type:"DRIBBLE", player:201, team:AWAY_TEAM_ID, x:50,y:25, desc:"Push up court" },
+  { id:53, clock:601.0, type:"MADE_SHOT", player:201, team:AWAY_TEAM_ID, x:86,y:25, desc:"Transition pull-up three" },
+  { id:54, clock:598.0, type:"INBOUND", player:101, team:HOME_TEAM_ID, x:93,y:25, desc:"Home team inbound" },
+  { id:55, clock:595.0, type:"DRIBBLE", player:101, team:HOME_TEAM_ID, x:55,y:26, desc:"Advances ball" },
+  { id:56, clock:592.0, type:"PASS", player:101, team:HOME_TEAM_ID, x:35,y:28, desc:"Entry to elbow" },
+  { id:57, clock:590.0, type:"PASS", player:103, team:HOME_TEAM_ID, x:25,y:40, desc:"Swing to corner" },
+  { id:58, clock:588.5, type:"MADE_SHOT", player:104, team:HOME_TEAM_ID, x:28.5,y:4, desc:"Wide open corner three" },
+  { id:59, clock:585.0, type:"INBOUND", player:202, team:AWAY_TEAM_ID, x:5,y:25, desc:"Away team inbound" },
+  { id:60, clock:582.0, type:"DRIBBLE", player:201, team:AWAY_TEAM_ID, x:40,y:25, desc:"Advances ball" },
+  { id:61, clock:579.0, type:"SCREEN", player:205, team:AWAY_TEAM_ID, x:65,y:28, desc:"High screen" },
+  { id:62, clock:577.5, type:"DRIVE", player:201, team:AWAY_TEAM_ID, x:72,y:25, desc:"Drives off screen" },
+  { id:63, clock:576.0, type:"PASS", player:201, team:AWAY_TEAM_ID, x:80,y:22, desc:"Dish to roll man" },
+  { id:64, clock:575.0, type:"MADE_SHOT", player:205, team:AWAY_TEAM_ID, x:88,y:25, desc:"Dunk on the roll" },
+  { id:65, clock:572.0, type:"INBOUND", player:101, team:HOME_TEAM_ID, x:93,y:25, desc:"Home team inbound" },
+  { id:66, clock:570.0, type:"STEAL", player:202, team:AWAY_TEAM_ID, x:80,y:28, desc:"Steal in backcourt" },
+  { id:67, clock:568.5, type:"DRIBBLE", player:202, team:AWAY_TEAM_ID, x:70,y:25, desc:"Push on fast break" },
+  { id:68, clock:567.0, type:"MADE_SHOT", player:202, team:AWAY_TEAM_ID, x:88,y:24.5, desc:"Fast break layup" },
+  { id:69, clock:564.0, type:"INBOUND", player:103, team:HOME_TEAM_ID, x:93,y:25, desc:"Home team inbound" },
+  { id:70, clock:561.0, type:"DRIBBLE", player:101, team:HOME_TEAM_ID, x:50,y:25, desc:"Bring ball up" },
+  { id:71, clock:558.0, type:"PASS", player:101, team:HOME_TEAM_ID, x:30,y:35, desc:"Pass to low block" },
+  { id:72, clock:556.0, type:"POST_ENTRY", player:101, team:HOME_TEAM_ID, x:10,y:18, desc:"Entry to post" },
+  { id:73, clock:554.0, type:"DRIBBLE", player:105, team:HOME_TEAM_ID, x:7,y:22, desc:"Post move" },
+  { id:74, clock:552.0, type:"MADE_SHOT", player:105, team:HOME_TEAM_ID, x:5.5,y:24, desc:"Baby hook in paint" },
+  { id:75, clock:549.0, type:"TURNOVER", player:203, team:AWAY_TEAM_ID, x:45,y:30, desc:"Bad pass turnover" }
+];
+
+const PLAY_DETECTIONS = [
+  { afterEvent: 5, play: "PICK & ROLL", conf: 0.90, color: "#f97316" },
+  { afterEvent: 14, play: "ISOLATION", conf: 0.80, color: "#a78bfa" },
+  { afterEvent: 18, play: "SPOT-UP 3", conf: 0.80, color: "#34d399" },
+  { afterEvent: 24, play: "POST-UP", conf: 0.90, color: "#c084fc" },
+  { afterEvent: 27, play: "FAST BREAK", conf: 0.98, color: "#38bdf8" },
+  { afterEvent: 32, play: "OFF-SCREEN", conf: 0.70, color: "#fbbf24" },
+  { afterEvent: 37, play: "HANDOFF", conf: 0.70, color: "#2dd4bf" },
+  { afterEvent: 42, play: "CUT PLAY", conf: 0.70, color: "#e879f9" },
+  { afterEvent: 49, play: "PICK & ROLL", conf: 0.75, color: "#f97316" },
+  { afterEvent: 53, play: "FAST BREAK", conf: 0.98, color: "#38bdf8" },
+  { afterEvent: 58, play: "SPOT-UP 3", conf: 0.80, color: "#34d399" },
+  { afterEvent: 64, play: "PICK & ROLL", conf: 0.90, color: "#f97316" },
+  { afterEvent: 68, play: "FAST BREAK", conf: 0.80, color: "#38bdf8" },
+  { afterEvent: 74, play: "POST-UP", conf: 0.90, color: "#c084fc" },
+];
+
+// ── Canvas / rendering ────────────────────────────────────────────────────
+const canvas = document.getElementById('court');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const PAD = 30;
+const courtW = W - 2*PAD, courtH = H - 2*PAD;
+function toCanvas(x, y) { return [PAD + (x/94)*courtW, PAD + (y/50)*courtH]; }
+
+let currentIdx = 0, playing = false, interval = null;
+let ballPos = {x:47,y:25}, trail = [];
+let homeScore = 0, awayScore = 0;
+let playCounts = {}, bannerTimeout = null;
+
+function drawCourt() {
+  ctx.fillStyle = '#1a3a2a';
+  ctx.fillRect(PAD, PAD, courtW, courtH);
+  ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+  for (let i = 0; i < courtH; i += 6) { ctx.beginPath(); ctx.moveTo(PAD, PAD+i); ctx.lineTo(PAD+courtW, PAD+i); ctx.stroke(); }
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  ctx.strokeRect(PAD, PAD, courtW, courtH);
+  const [hx] = toCanvas(47,0);
+  ctx.beginPath(); ctx.moveTo(hx,PAD); ctx.lineTo(hx,PAD+courtH); ctx.stroke();
+  const [cx,cy] = toCanvas(47,25);
+  ctx.beginPath(); ctx.arc(cx,cy,(6/50)*courtH,0,Math.PI*2); ctx.stroke();
+  drawHalfCourt(0); drawHalfCourt(94);
+  drawBasket(5.25,25); drawBasket(88.75,25);
+}
+
+function drawHalfCourt(baseline) {
+  const dir = baseline===0?1:-1, bx = baseline;
+  const [px1,py1]=toCanvas(bx+dir*0,17), [px2,py2]=toCanvas(bx+dir*19,33);
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2;
+  ctx.strokeRect(Math.min(px1,px2),py1,Math.abs(px2-px1),py2-py1);
+  const [ftx,fty]=toCanvas(bx+dir*19,25);
+  ctx.beginPath(); ctx.arc(ftx,fty,(6/50)*courtH,0,Math.PI*2); ctx.stroke();
+  const [rx,ry]=toCanvas(bx+dir*5.25,25);
+  ctx.beginPath(); ctx.arc(rx,ry,(4/50)*courtH,0,Math.PI*2); ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
+  const [arcCx,arcCy]=toCanvas(bx+dir*5.25,25);
+  const arcR=(23.75/50)*courtH;
+  const sa=dir===1?-Math.PI/2+0.38:Math.PI/2-0.38, ea=dir===1?Math.PI/2-0.38:-Math.PI/2+0.38;
+  ctx.beginPath(); ctx.arc(arcCx,arcCy,arcR,sa,ea,dir===-1); ctx.stroke();
+  const [c1x,c1y]=toCanvas(bx,3),[c2x,c2y]=toCanvas(bx+dir*14,3);
+  ctx.beginPath(); ctx.moveTo(c1x,c1y); ctx.lineTo(c2x,c2y); ctx.stroke();
+  const [c3x,c3y]=toCanvas(bx,47),[c4x,c4y]=toCanvas(bx+dir*14,47);
+  ctx.beginPath(); ctx.moveTo(c3x,c3y); ctx.lineTo(c4x,c4y); ctx.stroke();
+}
+
+function drawBasket(x,y) {
+  const [bx,by]=toCanvas(x,y);
+  ctx.strokeStyle='#fff'; ctx.lineWidth=3;
+  const bbw=(3/50)*courtH;
+  ctx.beginPath(); ctx.moveTo(bx,by-bbw); ctx.lineTo(bx,by+bbw); ctx.stroke();
+  ctx.strokeStyle='#f97316'; ctx.lineWidth=2;
+  const dir=x<47?1:-1;
+  const [rx2,ry2]=toCanvas(x+dir*1.5,y);
+  ctx.beginPath(); ctx.arc(rx2,ry2,(0.75/50)*courtH*3,0,Math.PI*2); ctx.stroke();
+}
+
+function drawBall(x,y) {
+  const [bx,by]=toCanvas(x,y);
+  ctx.lineWidth=2;
+  for (let i=1;i<trail.length;i++) {
+    const [tx,ty]=toCanvas(trail[i].x,trail[i].y);
+    const alpha=i/trail.length*0.4;
+    ctx.strokeStyle=`rgba(249,115,22,${alpha})`;
+    const [px2,py2]=toCanvas(trail[i-1].x,trail[i-1].y);
+    ctx.beginPath(); ctx.moveTo(px2,py2); ctx.lineTo(tx,ty); ctx.stroke();
+  }
+  const grad=ctx.createRadialGradient(bx,by,0,bx,by,20);
+  grad.addColorStop(0,'rgba(249,115,22,0.3)'); grad.addColorStop(1,'rgba(249,115,22,0)');
+  ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(bx,by,20,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#f97316'; ctx.beginPath(); ctx.arc(bx,by,8,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#c2410c'; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.strokeStyle='#92400e'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(bx-8,by); ctx.lineTo(bx+8,by); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx,by,8,-0.5,0.5); ctx.stroke();
+}
+
+function drawEventMarker(ev) {
+  if (!ev || ev.type==='PERIOD_START') return;
+  const [ex,ey]=toCanvas(ev.x,ev.y);
+  const team = teamForId(ev.team);
+  ctx.fillStyle=team.color;
+  ctx.beginPath(); ctx.arc(ex,ey,14,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle=team.accent; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.font='bold 10px SF Mono, monospace';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('#'+ev.player, ex, ey);
+  ctx.font='bold 9px SF Pro Display, sans-serif';
+  ctx.fillStyle='rgba(255,255,255,0.8)';
+  ctx.fillText(ev.type.replace('_',' '), ex, ey-22);
+}
+
+function formatClock(s) { return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
+
+function render() {
+  ctx.clearRect(0,0,W,H); drawCourt();
+  for (let i=Math.max(0,currentIdx-3);i<currentIdx;i++) {
+    const ev=EVENTS[i]; if (ev.type==='PERIOD_START') continue;
+    const [ex,ey]=toCanvas(ev.x,ev.y);
+    ctx.globalAlpha=0.2+0.1*(i-(currentIdx-3));
+    ctx.fillStyle=teamForId(ev.team).color;
+    ctx.beginPath(); ctx.arc(ex,ey,6,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=1;
+  }
+  if (currentIdx>0 && currentIdx<=EVENTS.length) drawEventMarker(EVENTS[currentIdx-1]);
+  drawBall(ballPos.x, ballPos.y);
+}
+
+function showPlayBanner(play, conf, color) {
+  const banner=document.getElementById('play-banner');
+  banner.innerHTML=`${play} <span class="confidence">${Math.round(conf*100)}%</span>`;
+  banner.style.background=color+'ee';
+  banner.classList.add('show');
+  clearTimeout(bannerTimeout);
+  bannerTimeout=setTimeout(()=>banner.classList.remove('show'),2500);
+  playCounts[play]=(playCounts[play]||0)+1;
+  updatePlayStats();
+}
+
+function updatePlayStats() {
+  document.getElementById('play-stat-grid').innerHTML=Object.entries(playCounts).map(([k,v])=>
+    `<div class="stat-item"><span class="label">${k}</span><span class="value">${v}</span></div>`
+  ).join('');
+}
+
+function addEventToFeed(ev, playDetected) {
+  const feed=document.getElementById('event-feed');
+  const div=document.createElement('div');
+  div.className='event-item active'+(playDetected?' play-detected':'');
+  const team = teamForId(ev.team);
+  const abbr = ev.team ? team.abbr : '';
+  div.innerHTML=`
+    <span class="event-time">${formatClock(ev.clock)} <b style="color:${team.color}">${abbr}</b></span>
+    <span class="event-type type-${ev.type}">${ev.type.replace('_',' ')}</span>
+    <span class="event-desc">${ev.desc}</span>
+    ${playDetected?`<br><span class="play-tag">${playDetected.play} (${Math.round(playDetected.conf*100)}%)</span>`:''}
+  `;
+  const prev=feed.querySelector('.active');
+  if (prev) prev.classList.remove('active');
+  feed.prepend(div);
+  feed.scrollTop=0;
+}
+
+function processEvent(idx) {
+  const ev=EVENTS[idx]; if (!ev) return;
+  trail.push({x:ballPos.x,y:ballPos.y});
+  if (trail.length>15) trail.shift();
+  ballPos={x:ev.x,y:ev.y};
+  if (ev.type==='MADE_SHOT') {
+    const basketX=ev.team===HOME_TEAM_ID?5.25:88.75;
+    const dist=Math.sqrt((ev.x-basketX)**2+(ev.y-25)**2);
+    const pts=dist>23?3:2;
+    if (ev.team===HOME_TEAM_ID) homeScore+=pts; else awayScore+=pts;
+    document.getElementById('score').textContent=`${homeScore} - ${awayScore}`;
+  }
+  document.getElementById('game-clock').textContent=formatClock(ev.clock);
+  const detection=PLAY_DETECTIONS.find(p=>p.afterEvent===ev.id);
+  if (detection) showPlayBanner(detection.play, detection.conf, detection.color);
+  addEventToFeed(ev, detection);
+  currentIdx=idx+1;
+  document.getElementById('progress-fill').style.width=(currentIdx/EVENTS.length*100)+'%';
+  document.getElementById('event-counter').textContent=`${currentIdx} / ${EVENTS.length}`;
+}
+
+function startPlay() {
+  if (playing) return;
+  playing=true;
+  document.getElementById('btn-play').textContent='Pause';
+  const speed=parseInt(document.getElementById('speed').value);
+  interval=setInterval(()=>{
+    if (currentIdx>=EVENTS.length) { pause(); return; }
+    processEvent(currentIdx); render();
+  }, Math.max(50,800/speed));
+}
+
+function pause() {
+  playing=false; clearInterval(interval);
+  document.getElementById('btn-play').textContent='Play';
+}
+
+function reset() {
+  pause(); currentIdx=0; ballPos={x:47,y:25}; trail=[];
+  homeScore=0; awayScore=0; playCounts={};
+  document.getElementById('score').textContent='0 - 0';
+  document.getElementById('game-clock').textContent='12:00';
+  document.getElementById('event-feed').innerHTML='';
+  document.getElementById('play-stat-grid').innerHTML='';
+  document.getElementById('progress-fill').style.width='0%';
+  document.getElementById('event-counter').textContent='0 / '+EVENTS.length;
+  document.getElementById('play-banner').classList.remove('show');
+  render();
+}
+
+// ── Event listeners ───────────────────────────────────────────────────────
+document.getElementById('btn-play').addEventListener('click',()=>playing?pause():startPlay());
+document.getElementById('btn-reset').addEventListener('click', reset);
+document.getElementById('speed').addEventListener('input', e => {
+  document.getElementById('speed-label').textContent=e.target.value+'x';
+  if (playing){pause();startPlay();}
+});
+document.getElementById('home-team').addEventListener('change', () => { updateTeamColors(); reset(); });
+document.getElementById('away-team').addEventListener('change', () => { updateTeamColors(); reset(); });
+
+// ── Init ──────────────────────────────────────────────────────────────────
+populateSelectors();
+render();
+</script>
+</body>
+</html>
