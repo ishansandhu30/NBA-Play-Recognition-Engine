@@ -191,4 +191,3 @@ NBA-Play-Recognition-Engine/
     ├── test_parser.cpp         # Event parser tests
     └── test_play_detector.cpp  # Play detection + rule engine tests
 ```
-
